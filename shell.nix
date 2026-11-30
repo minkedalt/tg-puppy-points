@@ -18,7 +18,7 @@ pkgs.mkShellNoCC {
     mbake
     gnumake
 
-    # *.md
+    # *.{md,yaml}
     prettier
 
     # *.go

@@ -8,10 +8,16 @@ SRCS := main.go
 
 TARGET := $(BUILD_DIR)/bot.$(GOOS).$(GOARCH)
 
+GEN_SRCS := database/schema.sql database/query.sql
+GEN_TARGET := internal/database/db.go internal/database/models.go internal/database/query.sql.go
+
 all: $(TARGET)
 
-$(TARGET): $(BUILD_DIR) $(SRCS)
+$(TARGET): $(BUILD_DIR) $(GEN_TARGET) $(SRCS)
 	go build -o $@
+
+$(GEN_TARGET): $(GEN_SRCS)
+	sqlc generate
 
 $(BUILD_DIR):
 	mkdir -p $@
