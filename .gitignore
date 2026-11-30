@@ -8,6 +8,8 @@
 
 !Makefile
 
+!.env.example
+
 !go.mod
 !go.sum
 
