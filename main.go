@@ -19,6 +19,19 @@ type Config struct {
 	ApiKey string `env:"API_KEY,required"`
 }
 
+var stickerSetName = "PuppyPoints82"
+
+var stickerValue = map[string]int{
+	"CAACAgEAAxkBAAMLaw346IBzxOC03i3QOnhaLujc7LMAAuELAAKXeDlEiq3fK2jcqis9BA": -100,
+	"CAACAgEAAxkBAAMMaw35Zn4QzSmFK-ZdK_uFBWpMKkAAAnsIAALZfThEZ3D6Pjkde2c9BA": -50,
+	"CAACAgEAAxkBAAMNaw35cTAcYn5lYRvZMa1srMxaFfUAAkAIAAIcPTlEmHW-oIL8lO49BA": -10,
+	"CAACAgEAAxkBAAMOaw35frrS_OnAadAyY1vAJe4dMskAAhgLAALBLzhEapNmj16Ge-49BA": -1,
+	"CAACAgEAAxkBAAMGaw3SJBm5DXlYhHYSd305NzqR8RUAAi0KAAJOHDhEekZP_vDf_AU9BA": 100,
+	"CAACAgEAAxkBAAMQaw35lgLUcssst8xWPWKr6twZKuYAAjAIAAIIuDhEZ7lKYGUHOdw9BA": 50,
+	"CAACAgEAAxkBAAMRaw35oYpO6-Oo7VB4SkPwwtAzJ8IAAsAIAAKG9jlEBmzaQgetoWg9BA": 10,
+	"CAACAgEAAxkBAAMSaw35qtrdJ2FgeYEGPT0XCg9LTi0AAucHAAKtA0FEPKAc29bZKw49BA": 1,
+}
+
 func main() {
 	if err := godotenv.Load(); err != nil {
 		if !errors.Is(err, os.ErrNotExist) {
