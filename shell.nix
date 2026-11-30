@@ -14,6 +14,10 @@ pkgs.mkShellNoCC {
     # shell.nix
     nixfmt
 
+    # Makefile
+    mbake
+    gnumake
+
     # *.md
     prettier
 

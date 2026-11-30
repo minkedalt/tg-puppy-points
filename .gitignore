@@ -6,6 +6,8 @@
 
 !shell.nix
 
+!Makefile
+
 !go.mod
 !go.sum
 
