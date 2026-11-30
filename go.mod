@@ -1,3 +1,3 @@
 module github.com/minkedalt/tg-puppy-points
 
-go 1.25.10
+go 1.26.10

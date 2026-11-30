@@ -25,4 +25,13 @@ pkgs.mkShellNoCC {
     go
     gopls
   ];
+
+  shellHook = ''
+    export EXECIGNORE=/usr/bin/go
+
+    export GOROOT="${pkgs.go}/share/go"
+
+    export GOPATH="$PWD/.go"
+    export PATH="$GOPATH/bin:$PATH"
+  '';
 }
