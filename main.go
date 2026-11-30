@@ -31,8 +31,6 @@ func main() {
 		log.Fatalf("error: while loading config: %v\n", err)
 	}
 
-	fmt.Printf("Loaded: %+v\n", cfg)
-
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer cancel()
 
