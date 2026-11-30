@@ -1,5 +1,5 @@
 let
-  rev = "4fe25e12eb9f4c744966dd3de5a05246cf098601";
+  rev = "d9479961b0aad699cf4ab2f6b5b4d8751dabeaea";
 
   nixpkgs = builtins.fetchTarball {
     url = "https://github.com/NixOS/nixpkgs/archive/${rev}.tar.gz";
