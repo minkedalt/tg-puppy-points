@@ -5,3 +5,8 @@
 !LICENSE
 
 !shell.nix
+
+!go.mod
+!go.sum
+
+!main.go
