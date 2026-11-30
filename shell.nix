@@ -16,5 +16,9 @@ pkgs.mkShellNoCC {
 
     # *.md
     prettier
+
+    # *.go
+    go
+    gopls
   ];
 }
