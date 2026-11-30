@@ -1,17 +1,20 @@
-OUTDIR := build
-OUTNAME := bot
+BUILD_DIR := build
 
-OUTBIN := $(OUTDIR)/$(OUTNAME)
+CGO_ENABLED ?= 0
+GOOS ?= linux
+GOARCH ?= amd64
 
-all: $(OUTBIN)
+TARGET := $(BUILD_DIR)/bot.$(GOOS).$(GOARCH)
 
-$(OUTBIN): $(OUTDIR)
+all: $(TARGET)
+
+$(TARGET): $(BUILD_DIR)
 	go build -o $@
 
-$(OUTDIR):
+$(BUILD_DIR):
 	mkdir -p $@
 
 clean:
-	rm -rf $(OUTDIR)
+	rm -rf $(BUILD_DIR)
 
 .PHONY: all clean
