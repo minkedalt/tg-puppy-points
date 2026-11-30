@@ -24,6 +24,9 @@ pkgs.mkShellNoCC {
     # *.go
     go
     gopls
+
+    # *.sql
+    sqlc
   ];
 
   shellHook = ''
