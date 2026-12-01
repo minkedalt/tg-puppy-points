@@ -10,9 +10,41 @@ import (
 	"database/sql"
 )
 
+const getAssignment = `-- name: GetAssignment :one
+SELECT
+    source_msg_id,
+    target_msg_id
+FROM
+    assignment
+WHERE
+    source_msg_id = ?
+    AND target_msg_id = ?
+`
+
+type GetAssignmentParams struct {
+	SourceMsgID int64
+	TargetMsgID int64
+}
+
+type GetAssignmentRow struct {
+	SourceMsgID int64
+	TargetMsgID int64
+}
+
+func (q *Queries) GetAssignment(ctx context.Context, arg GetAssignmentParams) (GetAssignmentRow, error) {
+	row := q.db.QueryRowContext(ctx, getAssignment, arg.SourceMsgID, arg.TargetMsgID)
+	var i GetAssignmentRow
+	err := row.Scan(&i.SourceMsgID, &i.TargetMsgID)
+	return i, err
+}
+
 const getUserTotal = `-- name: GetUserTotal :one
-SELECT SUM(value) FROM assignment
-WHERE target_tg_id = ?
+SELECT
+    SUM(value)
+FROM
+    assignment
+WHERE
+    target_tg_id = ?
 `
 
 func (q *Queries) GetUserTotal(ctx context.Context, targetTgID int64) (sql.NullFloat64, error) {

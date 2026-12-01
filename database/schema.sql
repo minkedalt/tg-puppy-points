@@ -1,8 +1,11 @@
 CREATE TABLE assignment (
-    source_tg_id    INTEGER NOT NULL,
-    target_tg_id    INTEGER NOT NULL,
-    value           INTEGER NOT NULL,
+    source_tg_id integer NOT NULL,
+    target_tg_id integer NOT NULL,
+    source_msg_id integer NOT NULL,
+    target_msg_id integer NOT NULL,
+    value integer NOT NULL,
     CONSTRAINT not_self_tax CHECK (initiator != target),
-    CONSTRAINT value_not_zero CHECK (value != 0)
+    CONSTRAINT value_not_zero CHECK (value != 0),
+    UNIQUE (target_msg_id, source_msg_id)
 );
 

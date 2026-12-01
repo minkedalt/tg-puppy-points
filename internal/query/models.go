@@ -5,7 +5,9 @@
 package query
 
 type Assignment struct {
-	SourceTgID int64
-	TargetTgID int64
-	Value      int64
+	SourceTgID  int64
+	TargetTgID  int64
+	SourceMsgID int64
+	TargetMsgID int64
+	Value       int64
 }
