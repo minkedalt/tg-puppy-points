@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strings"
 
 	"github.com/caarlos0/env/v11"
 	"github.com/go-telegram/bot"
@@ -79,9 +80,16 @@ func main() {
 		bot.MatchTypeCommand,
 		handleBalance,
 	)
+	b.RegisterHandler(
+		bot.HandlerTypeMessageText,
+		"stats",
+		bot.MatchTypeCommand,
+		handleStats,
+	)
 	_, err = b.SetMyCommands(ctx, &bot.SetMyCommandsParams{
 		Commands: []models.BotCommand{
 			{Command: "bal", Description: "Get your Puppy Points balance."},
+			{Command: "stats", Description: "Get chat Puppy Points stats."},
 		},
 	})
 	if err != nil {
@@ -145,6 +153,54 @@ func updateUserInfo(ctx context.Context, qs *query.Queries, from *models.User) e
 		TgUsername: sql.NullString{
 			String: from.Username,
 			Valid:  len(from.Username) != 0,
+		},
+	})
+}
+
+func handleStats(ctx context.Context, b *bot.Bot, u *models.Update) {
+	if u.Message == nil || u.Message.From == nil {
+		return
+	}
+
+	if u.Message == nil || u.Message.From == nil {
+		return
+	}
+
+	db, ok := ctx.Value("db").(*sql.DB)
+	if !ok {
+		return
+	}
+	qs := query.New(db)
+
+	rows, err := qs.GetBalances(ctx)
+	if err != nil {
+		log.Printf("error: could not get balances: %v", err)
+		return
+	}
+
+	var sb strings.Builder
+	sb.WriteString("🐶 Channel Statistics 🐶")
+
+	for _, row := range rows {
+		if !row.Balance.Valid {
+			continue
+		}
+		sb.WriteString("\n")
+		fmt.Fprintf(
+			&sb,
+			"%s : <b>%.0f</b>",
+			row.TgFirstName,
+			row.Balance.Float64,
+		)
+	}
+	msgText := sb.String()
+
+	_, _ = b.SendMessage(ctx, &bot.SendMessageParams{
+		ChatID:    u.Message.Chat.ID,
+		Text:      msgText,
+		ParseMode: models.ParseModeHTML,
+		ReplyParameters: &models.ReplyParameters{
+			MessageID: u.Message.ID,
 		},
 	})
 }
