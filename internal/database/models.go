@@ -4,8 +4,8 @@
 
 package database
 
-type Tax struct {
-	TaxerTgID  int64
+type Assignment struct {
+	SourceTgID int64
 	TargetTgID int64
 	Value      int64
 }
