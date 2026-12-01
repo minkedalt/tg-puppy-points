@@ -87,6 +87,49 @@ func (q *Queries) GetAssignment(ctx context.Context, arg GetAssignmentParams) (G
 	return i, err
 }
 
+const getBalances = `-- name: GetBalances :many
+SELECT
+    target_tg_id AS tg_id,
+    userinfo.tg_first_name AS tg_first_name,
+    SUM(value) AS balance
+FROM
+    assignment
+    INNER JOIN userinfo ON assignment.target_tg_id = userinfo.tg_id
+GROUP BY
+    target_tg_id
+ORDER BY
+    balance DESC
+`
+
+type GetBalancesRow struct {
+	TgID        int64
+	TgFirstName string
+	Balance     sql.NullFloat64
+}
+
+func (q *Queries) GetBalances(ctx context.Context) ([]GetBalancesRow, error) {
+	rows, err := q.db.QueryContext(ctx, getBalances)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetBalancesRow
+	for rows.Next() {
+		var i GetBalancesRow
+		if err := rows.Scan(&i.TgID, &i.TgFirstName, &i.Balance); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getUserBalance = `-- name: GetUserBalance :one
 SELECT
     SUM(value)
