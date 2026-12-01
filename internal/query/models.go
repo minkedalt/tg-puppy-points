@@ -2,7 +2,7 @@
 // versions:
 //   sqlc v1.31.1
 
-package database
+package query
 
 type Assignment struct {
 	SourceTgID int64

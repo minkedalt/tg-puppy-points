@@ -9,7 +9,7 @@ SRCS := main.go
 TARGET := $(BUILD_DIR)/bot.$(GOOS).$(GOARCH)
 
 GEN_SRCS := database/schema.sql database/query.sql
-GEN_TARGET := internal/database/db.go internal/database/models.go internal/database/query.sql.go
+GEN_TARGET := internal/query/db.go internal/query/models.go internal/query/query.sql.go
 
 all: $(TARGET)
 

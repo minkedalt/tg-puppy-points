@@ -5,5 +5,5 @@ sql:
     schema: "database/schema.sql"
     gen:
       go:
-        package: "database"
-        out: "internal/database"
+        package: "query"
+        out: "internal/query"
