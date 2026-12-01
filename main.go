@@ -53,7 +53,9 @@ func main() {
 	defer cancel()
 
 	var version string
+
 	db, _ := sql.Open("sqlite3", fmt.Sprintf("file:%s", cfg.Db))
+	defer db.Close()
 
 	if err := db.QueryRow("SELECT sqlite_version()").Scan(&version); err != nil {
 		log.Fatalf("error: while making sqlite3 db: %v\n", err)
