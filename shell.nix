@@ -24,6 +24,7 @@ pkgs.mkShellNoCC {
     # *.go
     go
     gopls
+    delve
 
     # *.sql
     sqlc
