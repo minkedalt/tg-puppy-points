@@ -4,6 +4,10 @@
 
 package query
 
+import (
+	"database/sql"
+)
+
 type Assignment struct {
 	SourceTgID  int64
 	TargetTgID  int64
@@ -11,4 +15,11 @@ type Assignment struct {
 	TargetMsgID int64
 	ChatID      int64
 	Value       int64
+}
+
+type Userinfo struct {
+	TgID        int64
+	TgFirstName string
+	TgLastName  sql.NullString
+	TgUsername  sql.NullString
 }

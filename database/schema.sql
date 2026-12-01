@@ -1,3 +1,10 @@
+CREATE TABLE userinfo (
+    tg_id integer PRIMARY KEY,
+    tg_first_name varchar(64) NOT NULL,
+    tg_last_name varchar(64),
+    tg_username varchar(32)
+);
+
 CREATE TABLE assignment (
     source_tg_id integer NOT NULL,
     target_tg_id integer NOT NULL,
