@@ -2,7 +2,9 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"errors"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
@@ -11,6 +13,7 @@ import (
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"
 	"github.com/joho/godotenv"
+	_ "github.com/ncruces/go-sqlite3/driver"
 )
 
 type Config struct {
@@ -48,6 +51,14 @@ func main() {
 
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer cancel()
+
+	var version string
+	db, _ := sql.Open("sqlite3", fmt.Sprintf("file:%s", cfg.Db))
+
+	if err := db.QueryRow("SELECT sqlite_version()").Scan(&version); err != nil {
+		log.Fatalf("error: while making sqlite3 db: %v\n", err)
+	}
+	log.Println("detected sqlite version", version)
 
 	opts := []bot.Option{
 		bot.WithDefaultHandler(handler),
