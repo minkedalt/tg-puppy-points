@@ -14,6 +14,8 @@ import (
 	"github.com/go-telegram/bot/models"
 	"github.com/joho/godotenv"
 	_ "github.com/ncruces/go-sqlite3/driver"
+
+	"github.com/minkedalt/tg-puppy-points/internal/query"
 )
 
 type Config struct {
@@ -71,7 +73,13 @@ func main() {
 		log.Fatalf("error: while init bot: %v\n", err)
 	}
 
-	b.Start(ctx)
+	query := query.New(db)
+	if query == nil {
+		log.Fatalln("error: could not init query")
+	}
+
+	queryCtx := context.WithValue(ctx, "query", query)
+	b.Start(queryCtx)
 }
 
 func handler(ctx context.Context, b *bot.Bot, update *models.Update) {
