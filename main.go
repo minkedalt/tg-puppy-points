@@ -206,11 +206,15 @@ func handleStats(ctx context.Context, b *bot.Bot, u *models.Update) {
 }
 
 func handleAll(ctx context.Context, b *bot.Bot, u *models.Update) {
+	// If the source Message is not present bail.
 	sm := u.Message
-	tm := u.Message.ReplyToMessage
+	if sm == nil {
+		return
+	}
 
-	// If the source or target Message is not present bail.
-	if sm == nil || tm == nil {
+	// If the target Message is not present bail.
+	tm := u.Message.ReplyToMessage
+	if tm == nil {
 		return
 	}
 
