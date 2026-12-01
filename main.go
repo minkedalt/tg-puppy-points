@@ -72,22 +72,100 @@ func main() {
 		log.Fatalf("error: while init bot: %v\n", err)
 	}
 
-	query := query.New(db)
-	if query == nil {
-		log.Fatalln("error: could not init query")
-	}
-
-	queryCtx := context.WithValue(ctx, "query", query)
-	b.Start(queryCtx)
+	dbCtx := context.WithValue(ctx, "db", db)
+	b.Start(dbCtx)
 }
 
-func handler(ctx context.Context, b *bot.Bot, update *models.Update) {
-	if update.Message == nil {
+func handler(ctx context.Context, b *bot.Bot, u *models.Update) {
+	sm := u.Message
+	tm := u.Message.ReplyToMessage
+
+	// If the source or target Message is not present bail.
+	if sm == nil || tm == nil {
 		return
 	}
 
-	b.SendMessage(ctx, &bot.SendMessageParams{
-		ChatID: update.Message.Chat.ID,
-		Text:   update.Message.Text,
+	// If the source or target Message does not contain a From bail.
+	if sm.From == nil || tm.From == nil {
+		return
+	}
+
+	// Cannot remove points from a Bot.
+	if tm.From.IsBot {
+		return
+	}
+
+	// If the source and target Message do not share a Chat bail.
+	if sm.Chat.ID != tm.Chat.ID {
+		return
+	}
+
+	// If the source message is not a Sticker bail.
+	st := sm.Sticker
+	if st == nil {
+		return
+	}
+
+	// If the Sticker doesn't match the expected set bail.
+	if st.SetName != stickerSetName {
+		return
+	}
+
+	value, ok := stickerValue[st.FileUniqueID]
+	if !ok {
+		return
+	}
+
+	db, ok := ctx.Value("db").(*sql.DB)
+	if !ok {
+		return
+	}
+
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		log.Printf("error: could not make tx: %v", err)
+		return
+	}
+	qs := query.New(tx)
+
+	_, err = qs.GetAssignment(ctx, query.GetAssignmentParams{
+		SourceMsgID: int64(sm.ID),
+		TargetMsgID: int64(tm.ID),
+	})
+	if !errors.Is(err, sql.ErrNoRows) {
+		log.Printf("unexpected duplicate source_msg_id=%v, target_msg_id=%v", sm.ID, tm.ID)
+		return
+	}
+
+	err = qs.CreateAssignment(ctx, query.CreateAssignmentParams{
+		SourceTgID:  sm.From.ID,
+		TargetTgID:  tm.From.ID,
+		SourceMsgID: int64(sm.ID),
+		TargetMsgID: int64(tm.ID),
+		ChatID:      tm.Chat.ID,
+		Value:       int64(value),
+	})
+	if err != nil {
+		log.Printf("error: could not insert: %v", err)
+		return
+	}
+
+	if err := tx.Commit(); err != nil {
+		log.Printf("error: could not commit tx: %v", err)
+		return
+	}
+
+	b.SetMessageReaction(ctx, &bot.SetMessageReactionParams{
+		ChatID:    sm.Chat.ID,
+		MessageID: sm.ID,
+		Reaction: []models.ReactionType{
+			{
+				Type: models.ReactionTypeTypeEmoji,
+				ReactionTypeEmoji: &models.ReactionTypeEmoji{
+					Emoji: "👍",
+				},
+			},
+		},
+		IsBig: bot.False(),
 	})
 }
