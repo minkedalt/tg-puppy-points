@@ -148,6 +148,11 @@ func handleAll(ctx context.Context, b *bot.Bot, u *models.Update) {
 		return
 	}
 
+	// The source and the target cannot be the same person.
+	if sm.From.ID == tm.From.ID {
+		return
+	}
+
 	// Cannot remove points from a Bot.
 	if tm.From.IsBot {
 		return
