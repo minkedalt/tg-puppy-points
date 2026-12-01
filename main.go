@@ -134,6 +134,21 @@ func handleBalance(ctx context.Context, b *bot.Bot, u *models.Update) {
 	})
 }
 
+func updateUserInfo(ctx context.Context, qs *query.Queries, from *models.User) error {
+	return qs.CreateReplaceUserInfo(ctx, query.CreateReplaceUserInfoParams{
+		TgID:        from.ID,
+		TgFirstName: from.FirstName,
+		TgLastName: sql.NullString{
+			String: from.LastName,
+			Valid:  len(from.LastName) != 0,
+		},
+		TgUsername: sql.NullString{
+			String: from.Username,
+			Valid:  len(from.Username) != 0,
+		},
+	})
+}
+
 func handleAll(ctx context.Context, b *bot.Bot, u *models.Update) {
 	sm := u.Message
 	tm := u.Message.ReplyToMessage
@@ -190,6 +205,13 @@ func handleAll(ctx context.Context, b *bot.Bot, u *models.Update) {
 		return
 	}
 	qs := query.New(tx)
+
+	if err := updateUserInfo(ctx, qs, sm.From); err != nil {
+		log.Printf("error: could not insert source user: %v", err)
+	}
+	if err := updateUserInfo(ctx, qs, tm.From); err != nil {
+		log.Printf("error: could not insert target user: %v", err)
+	}
 
 	_, err = qs.GetAssignment(ctx, query.GetAssignmentParams{
 		SourceMsgID: int64(sm.ID),
