@@ -20,3 +20,8 @@ WHERE
 INSERT INTO assignment (source_tg_id, target_tg_id, source_msg_id, target_msg_id, chat_id, value)
     VALUES (?, ?, ?, ?, ?, ?);
 
+-- name: CreateReplaceUserInfo :exec
+INSERT
+    OR REPLACE INTO userinfo (tg_id, tg_first_name, tg_last_name, tg_username)
+        VALUES (?, ?, ?, ?);
+

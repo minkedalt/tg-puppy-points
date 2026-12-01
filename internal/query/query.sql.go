@@ -36,6 +36,29 @@ func (q *Queries) CreateAssignment(ctx context.Context, arg CreateAssignmentPara
 	return err
 }
 
+const createReplaceUserInfo = `-- name: CreateReplaceUserInfo :exec
+INSERT
+    OR REPLACE INTO userinfo (tg_id, tg_first_name, tg_last_name, tg_username)
+        VALUES (?, ?, ?, ?)
+`
+
+type CreateReplaceUserInfoParams struct {
+	TgID        int64
+	TgFirstName string
+	TgLastName  sql.NullString
+	TgUsername  sql.NullString
+}
+
+func (q *Queries) CreateReplaceUserInfo(ctx context.Context, arg CreateReplaceUserInfoParams) error {
+	_, err := q.db.ExecContext(ctx, createReplaceUserInfo,
+		arg.TgID,
+		arg.TgFirstName,
+		arg.TgLastName,
+		arg.TgUsername,
+	)
+	return err
+}
+
 const getAssignment = `-- name: GetAssignment :one
 SELECT
     source_msg_id,
