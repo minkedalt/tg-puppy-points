@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
 	"os"
 	"os/signal"
@@ -17,6 +16,9 @@ import (
 type Config struct {
 	// Telegram API Key
 	ApiKey string `env:"API_KEY,required"`
+
+	// Database Path
+	Db string `env:"DB,required"`
 }
 
 var stickerSetName = "PuppyPoints82"
