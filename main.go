@@ -108,18 +108,18 @@ func handleBalance(ctx context.Context, b *bot.Bot, u *models.Update) {
 
 	var msgText string
 	if errors.Is(err, sql.ErrNoRows) || !bal.Valid {
-		msgText = "🐶 - You don't have Puppy Points."
+		msgText = "🐶 You don't have Puppy Points. 🐶"
 	} else {
 		if bal.Float64 > 0 {
 			msgText = fmt.Sprintf(
-				"🐶 - You have positive (%.0f) Puppy Points!",
+				"🐶 You have positive (%.0f) Puppy Points! 🐶",
 				bal.Float64,
 			)
 		} else if bal.Float64 == 0 {
-			msgText = "🐶 - You have zero Puppy Points."
+			msgText = "🐶 You have zero Puppy Points. 🐶"
 		} else {
 			msgText = fmt.Sprintf(
-				"🐶 - You have negative (%.0f) Puppy Points!",
+				"🐶 You have negative (%.0f) Puppy Points! 🐶",
 				bal.Float64,
 			)
 		}
