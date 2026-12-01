@@ -64,7 +64,7 @@ func (q *Queries) GetAssignment(ctx context.Context, arg GetAssignmentParams) (G
 	return i, err
 }
 
-const getUserTotal = `-- name: GetUserTotal :one
+const getUserBalance = `-- name: GetUserBalance :one
 SELECT
     SUM(value)
 FROM
@@ -73,8 +73,8 @@ WHERE
     target_tg_id = ?
 `
 
-func (q *Queries) GetUserTotal(ctx context.Context, targetTgID int64) (sql.NullFloat64, error) {
-	row := q.db.QueryRowContext(ctx, getUserTotal, targetTgID)
+func (q *Queries) GetUserBalance(ctx context.Context, targetTgID int64) (sql.NullFloat64, error) {
+	row := q.db.QueryRowContext(ctx, getUserBalance, targetTgID)
 	var sum sql.NullFloat64
 	err := row.Scan(&sum)
 	return sum, err

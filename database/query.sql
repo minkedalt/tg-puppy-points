@@ -1,4 +1,4 @@
--- name: GetUserTotal :one
+-- name: GetUserBalance :one
 SELECT
     SUM(value)
 FROM
