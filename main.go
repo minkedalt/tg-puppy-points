@@ -64,7 +64,7 @@ func main() {
 	log.Println("detected sqlite version", version)
 
 	opts := []bot.Option{
-		bot.WithDefaultHandler(handler),
+		bot.WithDefaultHandler(handleAll),
 	}
 
 	b, err := bot.New(cfg.ApiKey, opts...)
@@ -76,7 +76,7 @@ func main() {
 	b.Start(dbCtx)
 }
 
-func handler(ctx context.Context, b *bot.Bot, u *models.Update) {
+func handleAll(ctx context.Context, b *bot.Bot, u *models.Update) {
 	sm := u.Message
 	tm := u.Message.ReplyToMessage
 
