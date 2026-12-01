@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
@@ -72,8 +73,65 @@ func main() {
 		log.Fatalf("error: while init bot: %v\n", err)
 	}
 
+	b.RegisterHandler(
+		bot.HandlerTypeMessageText,
+		"bal",
+		bot.MatchTypeCommand,
+		handleBalance,
+	)
+	_, err = b.SetMyCommands(ctx, &bot.SetMyCommandsParams{
+		Commands: []models.BotCommand{
+			{Command: "bal", Description: "Get your Puppy Points balance."},
+		},
+	})
+	if err != nil {
+		log.Fatalf("error: while settings cmds: %v\n", err)
+	}
+
 	dbCtx := context.WithValue(ctx, "db", db)
 	b.Start(dbCtx)
+}
+
+func handleBalance(ctx context.Context, b *bot.Bot, u *models.Update) {
+	if u.Message == nil || u.Message.From == nil {
+		return
+	}
+
+	db, ok := ctx.Value("db").(*sql.DB)
+	if !ok {
+		return
+	}
+
+	qs := query.New(db)
+
+	bal, err := qs.GetUserBalance(ctx, u.Message.From.ID)
+
+	var msgText string
+	if errors.Is(err, sql.ErrNoRows) || !bal.Valid {
+		msgText = "🐶 - You don't have Puppy Points."
+	} else {
+		if bal.Float64 > 0 {
+			msgText = fmt.Sprintf(
+				"🐶 - You have positive (%.0f) Puppy Points!",
+				bal.Float64,
+			)
+		} else if bal.Float64 == 0 {
+			msgText = "🐶 - You have zero Puppy Points."
+		} else {
+			msgText = fmt.Sprintf(
+				"🐶 - You have negative (%.0f) Puppy Points!",
+				bal.Float64,
+			)
+		}
+	}
+
+	_, _ = b.SendMessage(ctx, &bot.SendMessageParams{
+		ChatID: u.Message.Chat.ID,
+		Text:   msgText,
+		ReplyParameters: &models.ReplyParameters{
+			MessageID: u.Message.ID,
+		},
+	})
 }
 
 func handleAll(ctx context.Context, b *bot.Bot, u *models.Update) {
