@@ -27,6 +27,7 @@ pkgs.mkShellNoCC {
 
     # *.sql
     sqlc
+    pgformatter
   ];
 
   shellHook = ''
