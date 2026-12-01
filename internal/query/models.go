@@ -9,5 +9,6 @@ type Assignment struct {
 	TargetTgID  int64
 	SourceMsgID int64
 	TargetMsgID int64
+	ChatID      int64
 	Value       int64
 }

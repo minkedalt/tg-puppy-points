@@ -10,6 +10,32 @@ import (
 	"database/sql"
 )
 
+const createAssignment = `-- name: CreateAssignment :exec
+INSERT INTO assignment (source_tg_id, target_tg_id, source_msg_id, target_msg_id, chat_id, value)
+    VALUES (?, ?, ?, ?, ?, ?)
+`
+
+type CreateAssignmentParams struct {
+	SourceTgID  int64
+	TargetTgID  int64
+	SourceMsgID int64
+	TargetMsgID int64
+	ChatID      int64
+	Value       int64
+}
+
+func (q *Queries) CreateAssignment(ctx context.Context, arg CreateAssignmentParams) error {
+	_, err := q.db.ExecContext(ctx, createAssignment,
+		arg.SourceTgID,
+		arg.TargetTgID,
+		arg.SourceMsgID,
+		arg.TargetMsgID,
+		arg.ChatID,
+		arg.Value,
+	)
+	return err
+}
+
 const getAssignment = `-- name: GetAssignment :one
 SELECT
     source_msg_id,
