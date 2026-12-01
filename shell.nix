@@ -28,6 +28,7 @@ pkgs.mkShellNoCC {
 
     # *.sql
     sqlc
+    sqlite
     pgformatter
   ];
 
