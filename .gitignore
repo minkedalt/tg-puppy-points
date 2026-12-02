@@ -24,3 +24,5 @@
 !internal/
 !internal/*/
 !internal/**/*.go
+
+!internal/migrate/*.sql

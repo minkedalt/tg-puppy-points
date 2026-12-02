@@ -16,6 +16,7 @@ import (
 	"github.com/joho/godotenv"
 	_ "github.com/ncruces/go-sqlite3/driver"
 
+	"github.com/minkedalt/tg-puppy-points/internal/migrate"
 	"github.com/minkedalt/tg-puppy-points/internal/query"
 )
 
@@ -94,6 +95,10 @@ func main() {
 	})
 	if err != nil {
 		log.Fatalf("error: while settings cmds: %v\n", err)
+	}
+
+	if err := migrate.AutoMigrate(ctx, db); err != nil {
+		log.Fatalf("error: while setting up db: %v\n", err)
 	}
 
 	dbCtx := context.WithValue(ctx, "db", db)

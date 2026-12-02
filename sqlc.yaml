@@ -2,7 +2,7 @@ version: "2"
 sql:
   - engine: "sqlite"
     queries: "database/query.sql"
-    schema: "database/schema.sql"
+    schema: "internal/migrate"
     gen:
       go:
         package: "query"
