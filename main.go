@@ -66,7 +66,7 @@ func main() {
 	log.Println("detected sqlite version", version)
 
 	opts := []bot.Option{
-		bot.WithDefaultHandler(handleAll),
+		bot.WithDefaultHandler(handleDefault),
 	}
 
 	b, err := bot.New(cfg.ApiKey, opts...)
@@ -205,7 +205,8 @@ func handleStats(ctx context.Context, b *bot.Bot, u *models.Update) {
 	})
 }
 
-func handleAll(ctx context.Context, b *bot.Bot, u *models.Update) {
+// Handles all updates that no other registered handler matches.
+func handleDefault(ctx context.Context, b *bot.Bot, u *models.Update) {
 	// If the source Message is not present bail.
 	sm := u.Message
 	if sm == nil {
