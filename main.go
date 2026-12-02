@@ -120,7 +120,7 @@ func handleBalance(ctx context.Context, b *bot.Bot, u *models.Update) {
 	} else {
 		if bal.Float64 > 0 {
 			msgText = fmt.Sprintf(
-				"🐶 You have <b>+%.0f</b> Puppy Points! 🐶",
+				"🐶 You have <b>%.0f</b> Puppy Points! 🐶",
 				bal.Float64,
 			)
 		} else if bal.Float64 == 0 {
