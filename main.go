@@ -250,10 +250,6 @@ func handleStickerReply(ctx context.Context, qs *query.Queries, b *bot.Bot, u *m
 		SourceMsgID: int64(src.ID),
 		TargetMsgID: int64(trgt.ID),
 	})
-	if err != nil {
-		return err
-	}
-
 	if !errors.Is(err, sql.ErrNoRows) {
 		log.Printf("unexpected duplicate src[id=%v] trgt[id=%v]", src.ID, trgt.ID)
 		return nil
