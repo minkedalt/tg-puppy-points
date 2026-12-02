@@ -9,7 +9,7 @@ SRCS := main.go $(shell find internal/ -name '*.go' -and -not -path 'internal/qu
 TARGET := $(BUILD_DIR)/bot.$(GOOS).$(GOARCH)
 
 SQL_SCHEMA_SRCS := $(wildcard internal/migrate/*.sql)
-SQL_QUERY_SRCS := database/query.sql
+SQL_QUERY_SRCS := internal/query/query.sql
 
 GEN_TARGET := internal/query/db.go internal/query/models.go internal/query/query.sql.go
 
