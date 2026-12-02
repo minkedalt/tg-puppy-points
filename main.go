@@ -120,22 +120,23 @@ func handleBalance(ctx context.Context, b *bot.Bot, u *models.Update) {
 	} else {
 		if bal.Float64 > 0 {
 			msgText = fmt.Sprintf(
-				"🐶 You have positive (%.0f) Puppy Points! 🐶",
+				"🐶 You have <b>+%.0f</b> Puppy Points! 🐶",
 				bal.Float64,
 			)
 		} else if bal.Float64 == 0 {
-			msgText = "🐶 You have zero Puppy Points. 🐶"
+			msgText = "🐶 You have <b>zero</b> Puppy Points. 🐶"
 		} else {
 			msgText = fmt.Sprintf(
-				"🐶 You have negative (%.0f) Puppy Points! 🐶",
+				"🐶 You have <b>%.0f</b> Puppy Points! 🐶",
 				bal.Float64,
 			)
 		}
 	}
 
 	_, _ = b.SendMessage(ctx, &bot.SendMessageParams{
-		ChatID: u.Message.Chat.ID,
-		Text:   msgText,
+		ChatID:    u.Message.Chat.ID,
+		Text:      msgText,
+		ParseMode: models.ParseModeHTML,
 		ReplyParameters: &models.ReplyParameters{
 			MessageID: u.Message.ID,
 		},
