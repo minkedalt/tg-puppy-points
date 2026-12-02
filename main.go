@@ -205,56 +205,91 @@ func handleStats(ctx context.Context, b *bot.Bot, u *models.Update) {
 	})
 }
 
-// Handles all updates that no other registered handler matches.
-func handleDefault(ctx context.Context, b *bot.Bot, u *models.Update) {
-	// If the source Message is not present bail.
-	sm := u.Message
-	if sm == nil {
-		return
-	}
+func handleStickerReply(ctx context.Context, qs *query.Queries, b *bot.Bot, u *models.Update) error {
 
-	// If the target Message is not present bail.
-	tm := u.Message.ReplyToMessage
-	if tm == nil {
-		return
-	}
+	// SAFETY: Invariant checked in handleDefault; cannot be nil.
+	src := u.Message
+
+	// SAFETY: Invariant checked in handleDefault; cannot be nil.
+	trgt := u.Message.ReplyToMessage
+
+	// SAFETY: Invariant checked in handleDefault; cannot be nil.
+	sticker := src.Sticker
 
 	// If the source or target Message does not contain a From bail.
-	if sm.From == nil || tm.From == nil {
-		return
+	if src.From == nil || trgt.From == nil {
+		return nil
 	}
 
 	// The source and the target cannot be the same person.
-	if sm.From.ID == tm.From.ID {
-		return
+	if src.From.ID == trgt.From.ID {
+		return nil
 	}
 
 	// Cannot remove points from a Bot.
-	if tm.From.IsBot {
-		return
+	if trgt.From.IsBot {
+		return nil
 	}
 
 	// If the source and target Message do not share a Chat bail.
-	if sm.Chat.ID != tm.Chat.ID {
-		return
-	}
-
-	// If the source message is not a Sticker bail.
-	st := sm.Sticker
-	if st == nil {
-		return
+	if src.Chat.ID != trgt.Chat.ID {
+		return nil
 	}
 
 	// If the Sticker doesn't match the expected set bail.
-	if st.SetName != stickerSetName {
-		return
+	if sticker.SetName != stickerSetName {
+		return nil
 	}
 
-	value, ok := stickerValue[st.FileUniqueID]
+	value, ok := stickerValue[sticker.FileUniqueID]
 	if !ok {
-		return
+		return nil
 	}
 
+	_, err := qs.GetAssignment(ctx, query.GetAssignmentParams{
+		SourceMsgID: int64(src.ID),
+		TargetMsgID: int64(trgt.ID),
+	})
+	if err != nil {
+		return err
+	}
+
+	if !errors.Is(err, sql.ErrNoRows) {
+		log.Printf("unexpected duplicate src[id=%v] trgt[id=%v]", src.ID, trgt.ID)
+		return nil
+	}
+
+	err = qs.CreateAssignment(ctx, query.CreateAssignmentParams{
+		SourceTgID:  src.From.ID,
+		TargetTgID:  trgt.From.ID,
+		SourceMsgID: int64(src.ID),
+		TargetMsgID: int64(trgt.ID),
+		ChatID:      trgt.Chat.ID,
+		Value:       int64(value),
+	})
+	if err != nil {
+		return err
+	}
+
+	b.SetMessageReaction(ctx, &bot.SetMessageReactionParams{
+		ChatID:    src.Chat.ID,
+		MessageID: src.ID,
+		Reaction: []models.ReactionType{
+			{
+				Type: models.ReactionTypeTypeEmoji,
+				ReactionTypeEmoji: &models.ReactionTypeEmoji{
+					Emoji: "👍",
+				},
+			},
+		},
+		IsBig: bot.False(),
+	})
+	return nil
+}
+
+// Handles all updates that no other registered handler matches.
+func handleDefault(ctx context.Context, b *bot.Bot, u *models.Update) {
+	// Acquire the DB for (at a minimum) user book-keeping.
 	db, ok := ctx.Value("db").(*sql.DB)
 	if !ok {
 		return
@@ -267,51 +302,39 @@ func handleDefault(ctx context.Context, b *bot.Bot, u *models.Update) {
 	}
 	qs := query.New(tx)
 
-	if err := updateUserInfo(ctx, qs, sm.From); err != nil {
-		log.Printf("error: could not insert source user: %v", err)
-	}
-	if err := updateUserInfo(ctx, qs, tm.From); err != nil {
-		log.Printf("error: could not insert target user: %v", err)
+	if u.Message != nil {
+		// Perform book-keeping for the Message User.
+		if u.Message.From != nil {
+			if err := updateUserInfo(ctx, qs, u.Message.From); err != nil {
+				log.Printf(
+					"error: could not update msg[id=%v] user: %v",
+					u.Message.ID,
+					err,
+				)
+			}
+		}
+
+		// Perform book-keeping for the replied Message User.
+		if u.Message.ReplyToMessage != nil && u.Message.ReplyToMessage.From != nil {
+			if err := updateUserInfo(ctx, qs, u.Message.ReplyToMessage.From); err != nil {
+				log.Printf(
+					"error: could not update msg[id=%v] user: %v",
+					u.Message.ReplyToMessage.ID,
+					err,
+				)
+			}
+		}
 	}
 
-	_, err = qs.GetAssignment(ctx, query.GetAssignmentParams{
-		SourceMsgID: int64(sm.ID),
-		TargetMsgID: int64(tm.ID),
-	})
-	if !errors.Is(err, sql.ErrNoRows) {
-		log.Printf("unexpected duplicate source_msg_id=%v, target_msg_id=%v", sm.ID, tm.ID)
-		return
-	}
+	isStickerReply := u.Message != nil && u.Message.Sticker != nil && u.Message.ReplyToMessage != nil
 
-	err = qs.CreateAssignment(ctx, query.CreateAssignmentParams{
-		SourceTgID:  sm.From.ID,
-		TargetTgID:  tm.From.ID,
-		SourceMsgID: int64(sm.ID),
-		TargetMsgID: int64(tm.ID),
-		ChatID:      tm.Chat.ID,
-		Value:       int64(value),
-	})
-	if err != nil {
-		log.Printf("error: could not insert: %v", err)
-		return
+	if isStickerReply {
+		if err := handleStickerReply(ctx, qs, b, u); err != nil {
+			log.Printf("error: could not handle sticker reply: %v", err)
+		}
 	}
 
 	if err := tx.Commit(); err != nil {
-		log.Printf("error: could not commit tx: %v", err)
-		return
+		log.Printf("error: could not commit: %v", err)
 	}
-
-	b.SetMessageReaction(ctx, &bot.SetMessageReactionParams{
-		ChatID:    sm.Chat.ID,
-		MessageID: sm.ID,
-		Reaction: []models.ReactionType{
-			{
-				Type: models.ReactionTypeTypeEmoji,
-				ReactionTypeEmoji: &models.ReactionTypeEmoji{
-					Emoji: "👍",
-				},
-			},
-		},
-		IsBig: bot.False(),
-	})
 }
