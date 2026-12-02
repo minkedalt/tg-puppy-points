@@ -4,7 +4,7 @@ CGO_ENABLED ?= 0
 GOOS ?= linux
 GOARCH ?= amd64
 
-SRCS := main.go
+SRCS := main.go $(shell find internal/ -name '*.go' -and -not -path 'internal/query/*')
 
 TARGET := $(BUILD_DIR)/bot.$(GOOS).$(GOARCH)
 
