@@ -4,7 +4,8 @@ SELECT
 FROM
     assignment
 WHERE
-    target_tg_id = ?;
+    target_tg_id = ?
+    AND chat_id = ?;
 
 -- name: GetBalances :many
 SELECT
@@ -14,6 +15,8 @@ SELECT
 FROM
     assignment
     INNER JOIN userinfo ON assignment.target_tg_id = userinfo.tg_id
+WHERE
+    assignment.chat_id = ?
 GROUP BY
     target_tg_id
 ORDER BY

@@ -95,6 +95,8 @@ SELECT
 FROM
     assignment
     INNER JOIN userinfo ON assignment.target_tg_id = userinfo.tg_id
+WHERE
+    assignment.chat_id = ?
 GROUP BY
     target_tg_id
 ORDER BY
@@ -107,8 +109,8 @@ type GetBalancesRow struct {
 	Balance     sql.NullFloat64
 }
 
-func (q *Queries) GetBalances(ctx context.Context) ([]GetBalancesRow, error) {
-	rows, err := q.db.QueryContext(ctx, getBalances)
+func (q *Queries) GetBalances(ctx context.Context, chatID int64) ([]GetBalancesRow, error) {
+	rows, err := q.db.QueryContext(ctx, getBalances, chatID)
 	if err != nil {
 		return nil, err
 	}
@@ -137,10 +139,16 @@ FROM
     assignment
 WHERE
     target_tg_id = ?
+    AND chat_id = ?
 `
 
-func (q *Queries) GetUserBalance(ctx context.Context, targetTgID int64) (sql.NullFloat64, error) {
-	row := q.db.QueryRowContext(ctx, getUserBalance, targetTgID)
+type GetUserBalanceParams struct {
+	TargetTgID int64
+	ChatID     int64
+}
+
+func (q *Queries) GetUserBalance(ctx context.Context, arg GetUserBalanceParams) (sql.NullFloat64, error) {
+	row := q.db.QueryRowContext(ctx, getUserBalance, arg.TargetTgID, arg.ChatID)
 	var sum sql.NullFloat64
 	err := row.Scan(&sum)
 	return sum, err

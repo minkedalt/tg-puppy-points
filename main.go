@@ -117,7 +117,10 @@ func handleBalance(ctx context.Context, b *bot.Bot, u *models.Update) {
 
 	qs := query.New(db)
 
-	bal, err := qs.GetUserBalance(ctx, u.Message.From.ID)
+	bal, err := qs.GetUserBalance(ctx, query.GetUserBalanceParams{
+		TargetTgID: u.Message.From.ID,
+		ChatID:     u.Message.Chat.ID,
+	})
 
 	var msgText string
 	if errors.Is(err, sql.ErrNoRows) || !bal.Valid {
@@ -178,7 +181,7 @@ func handleStats(ctx context.Context, b *bot.Bot, u *models.Update) {
 	}
 	qs := query.New(db)
 
-	rows, err := qs.GetBalances(ctx)
+	rows, err := qs.GetBalances(ctx, u.Message.Chat.ID)
 	if err != nil {
 		log.Printf("error: could not get balances: %v", err)
 		return
